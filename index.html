@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Grove · Interest calculator</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f7f8ef;
+        color: #1d3c32;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      header,
+      main {
+        width: min(1110px, 91%);
+        margin: auto;
+      }
+      header,
+      .pair,
+      label,
+      .key {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 26px 0;
+        border-bottom: 1px solid #c9d2c4;
+      }
+      strong {
+        font: 600 30px Georgia;
+        letter-spacing: -0.055em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      i {
+        display: inline-block;
+        width: 29px;
+        height: 29px;
+        border-radius: 100% 0;
+        background: #23644d;
+        border-right: 9px solid #a1c351;
+      }
+      h1 {
+        font: normal clamp(38px, 5.7vw, 78px)/1.08 Georgia;
+        letter-spacing: -0.065em;
+        margin: 48px 0 30px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(300px, 1fr) minmax(0, 1.7fr);
+        gap: 20px;
+      }
+      form,
+      article {
+        border: 1px solid #dce3d8;
+        background: white;
+        border-radius: 26px;
+        padding: clamp(22px, 3vw, 40px);
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      label {
+        margin: 0 0 10px;
+        font-weight: 520;
+      }
+      input {
+        font: inherit;
+        width: 100%;
+        padding: 14px;
+        color: inherit;
+        background: #f5f7f1;
+        border: 1px solid #c2d0c0;
+        border-radius: 12px;
+      }
+      input[type="range"] {
+        padding: 0;
+        margin: 10px 0;
+        accent-color: #21654e;
+      }
+      button {
+        color: inherit;
+        background: #e7edda;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 14px;
+        border: none;
+        border-radius: 40px;
+        margin-top: auto;
+      }
+      button:hover {
+        background: #dbe7c3;
+      }
+      article {
+        background: #103e36;
+        color: white;
+        border: 0;
+        position: relative;
+      }
+      small {
+        font:
+          600 12px ui-monospace,
+          monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      #total {
+        display: block;
+        font: normal clamp(38px, 4vw, 61px)/1.14 Georgia;
+        letter-spacing: -0.04em;
+        margin: 10px 0;
+        color: #d3fa92;
+        overflow-wrap: anywhere;
+      }
+      svg {
+        width: 100%;
+        margin-top: 20px;
+        display: block;
+      }
+      .key {
+        margin-top: 28px;
+        justify-content: start;
+        gap: 20px;
+      }
+      .key span:before {
+        content: "";
+        border-top: 3px solid #d3fa92;
+        display: inline-block;
+        width: 20px;
+        vertical-align: middle;
+        margin-right: 7px;
+      }
+      .key span + span:before {
+        border-color: #ffb899;
+        border-style: dashed;
+        border-width: 3px 0 0;
+      }
+      .pair,
+      article small {
+        color: #c4d8ce;
+      }
+      p {
+        margin: 24px 0;
+        color: #52675f;
+      }
+      #error {
+        color: #fad0ac;
+      }
+      #detail {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 720px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          margin: 28px 0;
+        }
+        header {
+          padding: 19px 0;
+        }
+        form {
+          gap: 16px;
+        }
+        .key {
+          gap: 12px;
+          font-size: 14px;
+        }
+        header small {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong><i></i>Grove</strong><small>Interest calculator</small>
+    </header>
+    <main>
+      <h1>What could you earn?</h1>
+      <div class="workspace">
+        <form>
+          <div>
+            <label for="p">Starting balance · USD</label
+            ><input
+              id="p"
+              value="10000"
+              type="number"
+              step=".01"
+              required
+              min="0"
+              max="1000000000"
+            />
+          </div>
+          <div>
+            <label for="r">Annual rate · %</label
+            ><input
+              id="r"
+              value="6.5"
+              type="number"
+              step="any"
+              required
+              min="0"
+              max="100"
+            />
+          </div>
+          <div>
+            <label for="years">Time span <b id="length"></b></label
+            ><input id="years" value="15" type="range" min="1" max="50" />
+          </div>
+          <button type="reset">Reset example</button>
+        </form>
+        <article>
+          <small>Balance with annual compounding</small>
+          <div id="error" role="alert"></div>
+          <div id="summary" aria-live="polite">
+            <output id="total"></output>
+            <div id="detail"></div>
+          </div>
+          <div id="plot">
+            <svg
+              viewBox="0 0 540 180"
+              role="img"
+              aria-label="Balance over time, starting at the principal"
+            >
+              <path
+                d="M4 8H536M4 61H536M4 114H536M4 168H536"
+                stroke="#3f6158"
+                fill="none"
+                stroke-dasharray="3 4"
+              />
+              <polyline
+                id="compound"
+                stroke="#d3fa92"
+                fill="none"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <polyline
+                id="simple"
+                stroke="#ffb899"
+                fill="none"
+                stroke-width="3"
+                stroke-dasharray="8 6"
+              />
+            </svg>
+            <div class="pair"><span>Today</span><span id="end"></span></div>
+            <div class="key"><span>Compound</span><span>Simple</span></div>
+          </div>
+        </article>
+      </div>
+      <p>
+        Balances include the starting amount. The example assumes no fees,
+        withdrawals or extra deposits.
+      </p>
+    </main>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        form = $("form");
+      const money = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+      });
+      function render() {
+        const p = $("#p").valueAsNumber,
+          r = $("#r").valueAsNumber / 100,
+          n = $("#years").valueAsNumber;
+        $("#length").textContent = n + (n === 1 ? " year" : " years");
+        const invalid = !form.checkValidity();
+        $("#plot").hidden = $("#summary").hidden = invalid;
+        $("#error").textContent = invalid
+          ? "Enter a balance from 0 to 1 billion and a rate from 0 to 100%."
+          : "";
+        if (invalid) return;
+        const simple = (t) => p * (1 + r * t),
+          compound = (t) => p * (1 + r) ** t;
+        const span = compound(n) - p;
+        $("#total").textContent = money.format(compound(n));
+        $("#detail").textContent =
+          money.format(simple(n)) +
+          " with simple interest · " +
+          money.format(Math.max(0, compound(n) - simple(n))) +
+          " difference";
+        $("#end").textContent = "Year " + n;
+        for (const [key, balance] of [
+          ["simple", simple],
+          ["compound", compound],
+        ]) {
+          const pts = Array.from({ length: n + 1 }, (_, t) =>
+            [
+              4 + (t / n) * 532,
+              168 - ((balance(t) - p) / (span || 1)) * 160,
+            ].join(","),
+          );
+          $("#" + key).setAttribute("points", pts.join(" "));
+        }
+      }
+      form.oninput = render;
+      form.onreset = () => requestAnimationFrame(render);
+      form.onsubmit = (e) => e.preventDefault();
+      render();
+    </script>
+  </body>
+</html>
